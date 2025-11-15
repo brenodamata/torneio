@@ -1,0 +1,61 @@
+class CategoriesController < ApplicationController
+  before_action :set_tournament
+  before_action :set_category, only: [:show, :edit, :update, :destroy]
+
+  def index
+    @categories = @tournament.categories.order(:display_order, :name)
+  end
+
+  def show
+    @groups = @category.groups.includes(:teams)
+    @brackets = @category.brackets
+  end
+
+  def new
+    @category = @tournament.categories.new
+  end
+
+  def create
+    @category = @tournament.categories.new(category_params)
+
+    if @category.save
+      redirect_to [@tournament, @category], notice: "Category was successfully created."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @category.update(category_params)
+      redirect_to [@tournament, @category], notice: "Category was successfully updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @category.destroy
+    redirect_to tournament_categories_url(@tournament), notice: "Category was successfully deleted."
+  end
+
+  private
+
+  def set_tournament
+    @tournament = Tournament.find(params[:tournament_id])
+  end
+
+  def set_category
+    @category = @tournament.categories.find(params[:id])
+  end
+
+  def category_params
+    params.require(:category).permit(
+      :name, :day_number, :num_teams, :format_type, :display_order, :status,
+      :num_groups, :group_size, :repechage_enabled, :knockout_type, :third_place_match,
+      :advancement_rules, :tiebreak_rules, :special_logic, :schedule_notes
+    )
+  end
+end

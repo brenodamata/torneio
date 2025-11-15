@@ -1,0 +1,138 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header Section -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900"><%= @tournament.name %> - Categories</h1>
+        <p class="text-gray-600 mt-2">Manage tournament categories and divisions</p>
+      </div>
+      <%= link_to "New Category", new_tournament_category_path(@tournament), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Total Categories</div>
+        <div class="text-2xl font-bold text-gray-900"><%= @categories.count %></div>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Active</div>
+        <div class="text-2xl font-bold text-green-600"><%= @categories.where.not(status: 'draft').count %></div>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Completed</div>
+        <div class="text-2xl font-bold text-blue-600"><%= @categories.where(status: 'completed').count %></div>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Total Teams</div>
+        <div class="text-2xl font-bold text-gray-900"><%= @categories.joins(:teams).distinct.count(:team_id) %></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories List -->
+  <% if @categories.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @categories.each do |category| %>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
+          <div class="p-6">
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-4">
+              <h3 class="text-xl font-semibold text-gray-900"><%= category.name %></h3>
+              <%
+                status_classes = case category.status
+                when 'draft'
+                  'bg-gray-100 text-gray-700'
+                when 'groups_in_progress'
+                  'bg-blue-100 text-blue-700'
+                when 'knockout_in_progress'
+                  'bg-purple-100 text-purple-700'
+                when 'completed'
+                  'bg-green-100 text-green-700'
+                else
+                  'bg-gray-100 text-gray-700'
+                end
+              %>
+              <span class="px-3 py-1 text-xs font-medium rounded-full <%= status_classes %>">
+                <%= category.status.titleize %>
+              </span>
+            </div>
+
+            <!-- Category Details -->
+            <div class="space-y-3 mb-4">
+              <div class="flex items-center text-sm">
+                <span class="text-gray-600 w-24">Day:</span>
+                <span class="font-medium text-gray-900">Day <%= category.day_number %></span>
+              </div>
+              <div class="flex items-center text-sm">
+                <span class="text-gray-600 w-24">Format:</span>
+                <%
+                  format_classes = case category.format_type
+                  when 'groups_knockout'
+                    'bg-blue-50 text-blue-700 border-blue-200'
+                  when 'mixed_split_AB'
+                    'bg-purple-50 text-purple-700 border-purple-200'
+                  when 'double_elim'
+                    'bg-orange-50 text-orange-700 border-orange-200'
+                  else
+                    'bg-gray-50 text-gray-700 border-gray-200'
+                  end
+                %>
+                <span class="px-2 py-1 text-xs font-medium rounded border <%= format_classes %>">
+                  <%= category.format_type.titleize %>
+                </span>
+              </div>
+              <div class="flex items-center text-sm">
+                <span class="text-gray-600 w-24">Teams:</span>
+                <span class="font-medium text-gray-900">
+                  <%= category.teams.count %> / <%= category.num_teams %>
+                </span>
+              </div>
+              <% if category.num_groups.present? %>
+                <div class="flex items-center text-sm">
+                  <span class="text-gray-600 w-24">Groups:</span>
+                  <span class="font-medium text-gray-900"><%= category.num_groups %></span>
+                </div>
+              <% end %>
+            </div>
+
+            <!-- Progress Bar -->
+            <% team_percentage = (category.teams.count.to_f / category.num_teams * 100).round %>
+            <div class="mb-4">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-600">Team Registration</span>
+                <span class="text-xs font-medium text-gray-900"><%= team_percentage %>%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: <%= team_percentage %>%"></div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <%= link_to "View Details", tournament_category_path(@tournament, category), class: "flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg text-center transition duration-200" %>
+              <%= link_to "Edit", edit_tournament_category_path(@tournament, category), class: "flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium py-2 px-4 rounded-lg text-center transition duration-200" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <!-- Empty State -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+      <div class="max-w-md mx-auto">
+        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No categories yet</h3>
+        <p class="text-gray-600 mb-6">Get started by creating your first category for this tournament.</p>
+        <%= link_to "Create First Category", new_tournament_category_path(@tournament), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg inline-block transition duration-200" %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Back to Tournament -->
+  <div class="mt-8">
+    <%= link_to "← Back to Tournament", tournament_path(@tournament), class: "text-blue-600 hover:text-blue-700 font-medium" %>
+  </div>
+</div>

@@ -1,0 +1,269 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Header Section -->
+  <div class="mb-8">
+    <div class="flex justify-between items-start mb-4">
+      <div class="flex-1">
+        <div class="flex items-center gap-3 mb-2">
+          <h1 class="text-3xl font-bold text-gray-900"><%= @category.name %></h1>
+          <%
+            status_classes = case @category.status
+            when 'draft'
+              'bg-gray-100 text-gray-700'
+            when 'groups_in_progress'
+              'bg-blue-100 text-blue-700'
+            when 'knockout_in_progress'
+              'bg-purple-100 text-purple-700'
+            when 'completed'
+              'bg-green-100 text-green-700'
+            else
+              'bg-gray-100 text-gray-700'
+            end
+          %>
+          <span class="px-3 py-1 text-sm font-medium rounded-full <%= status_classes %>">
+            <%= @category.status.titleize %>
+          </span>
+        </div>
+        <p class="text-gray-600">Day <%= @category.day_number %> • <%= @category.format_type.titleize %></p>
+      </div>
+      <div class="flex gap-2">
+        <%= link_to "Edit", edit_tournament_category_path(@tournament, @category), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+        <%= button_to "Delete", tournament_category_path(@tournament, @category), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this category?" }, class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Registered Teams</div>
+        <div class="text-2xl font-bold text-gray-900"><%= @category.teams.count %> / <%= @category.num_teams %></div>
+        <div class="mt-2">
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            <% team_percentage = (@category.teams.count.to_f / @category.num_teams * 100).round %>
+            <div class="bg-blue-600 h-2 rounded-full" style="width: <%= team_percentage %>%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Total Players</div>
+        <div class="text-2xl font-bold text-gray-900"><%= @category.teams.joins(:team_players).count %></div>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Groups</div>
+        <div class="text-2xl font-bold text-gray-900"><%= @groups.count %></div>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div class="text-sm text-gray-600">Brackets</div>
+        <div class="text-2xl font-bold text-gray-900"><%= @brackets.count %></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="mb-6">
+    <div class="border-b border-gray-200">
+      <nav class="-mb-px flex space-x-8">
+        <button onclick="showTab('overview')" id="overview-tab" class="tab-button active border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+          Overview
+        </button>
+        <button onclick="showTab('teams')" id="teams-tab" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+          Teams (<%= @category.teams.count %>)
+        </button>
+        <button onclick="showTab('structure')" id="structure-tab" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+          Tournament Structure
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Tab Content -->
+
+  <!-- Overview Tab -->
+  <div id="overview-content" class="tab-content">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Category Details -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Category Details</h2>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Name:</span>
+            <span class="font-medium text-gray-900"><%= @category.name %></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Day:</span>
+            <span class="font-medium text-gray-900">Day <%= @category.day_number %></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Format:</span>
+            <span class="font-medium text-gray-900"><%= @category.format_type.titleize %></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Max Teams:</span>
+            <span class="font-medium text-gray-900"><%= @category.num_teams %></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Status:</span>
+            <span class="font-medium text-gray-900"><%= @category.status.titleize %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Format Settings -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Format Settings</h2>
+        <div class="space-y-3">
+          <% if @category.num_groups.present? %>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Number of Groups:</span>
+              <span class="font-medium text-gray-900"><%= @category.num_groups %></span>
+            </div>
+          <% end %>
+          <% if @category.group_size.present? %>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Group Size:</span>
+              <span class="font-medium text-gray-900"><%= @category.group_size %> teams</span>
+            </div>
+          <% end %>
+          <% if @category.knockout_type.present? %>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Knockout Type:</span>
+              <span class="font-medium text-gray-900"><%= @category.knockout_type.titleize %></span>
+            </div>
+          <% end %>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Repechage:</span>
+            <span class="font-medium text-gray-900"><%= @category.repechage_enabled? ? 'Enabled' : 'Disabled' %></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Third Place Match:</span>
+            <span class="font-medium text-gray-900"><%= @category.third_place_match? ? 'Yes' : 'No' %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes and Rules -->
+    <% if @category.schedule_notes.present? || @category.advancement_rules.present? || @category.tiebreak_rules.present? %>
+      <div class="mt-6 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Additional Information</h2>
+        <div class="space-y-4">
+          <% if @category.advancement_rules.present? %>
+            <div>
+              <h3 class="text-sm font-medium text-gray-700 mb-1">Advancement Rules</h3>
+              <p class="text-gray-600"><%= @category.advancement_rules %></p>
+            </div>
+          <% end %>
+          <% if @category.tiebreak_rules.present? %>
+            <div>
+              <h3 class="text-sm font-medium text-gray-700 mb-1">Tiebreak Rules</h3>
+              <p class="text-gray-600"><%= @category.tiebreak_rules %></p>
+            </div>
+          <% end %>
+          <% if @category.schedule_notes.present? %>
+            <div>
+              <h3 class="text-sm font-medium text-gray-700 mb-1">Schedule Notes</h3>
+              <p class="text-gray-600"><%= @category.schedule_notes %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Teams Tab -->
+  <div id="teams-content" class="tab-content hidden">
+    <% if @category.teams.any? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @category.teams.each do |team| %>
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200">
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="text-lg font-semibold text-gray-900"><%= team.name %></h3>
+              <span class="px-2 py-1 text-xs font-medium rounded-full <%= team.status == 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700' %>">
+                <%= team.status.titleize %>
+              </span>
+            </div>
+            <div class="text-sm text-gray-600 mb-3">
+              <%= pluralize(team.team_players.count, 'player') %>
+            </div>
+            <%= link_to "View Team", tournament_team_path(@tournament, team), class: "text-blue-600 hover:text-blue-700 font-medium text-sm" %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+        <p class="text-gray-600">No teams registered yet for this category.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Tournament Structure Tab -->
+  <div id="structure-content" class="tab-content hidden">
+    <!-- Groups Section -->
+    <% if @groups.any? %>
+      <div class="mb-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Groups</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <% @groups.each do |group| %>
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+              <h3 class="text-lg font-semibold text-gray-900 mb-3"><%= group.name %></h3>
+              <div class="text-sm text-gray-600">
+                <%= pluralize(group.teams.count, 'team') %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Brackets Section -->
+    <% if @brackets.any? %>
+      <div>
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Brackets</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <% @brackets.each do |bracket| %>
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+              <h3 class="text-lg font-semibold text-gray-900 mb-2"><%= bracket.bracket_type.titleize %></h3>
+              <div class="text-sm text-gray-600">
+                Round <%= bracket.round_number %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Empty State -->
+    <% if @groups.empty? && @brackets.empty? %>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+        <p class="text-gray-600">No tournament structure has been created yet.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Back Link -->
+  <div class="mt-8">
+    <%= link_to "← Back to Categories", tournament_categories_path(@tournament), class: "text-blue-600 hover:text-blue-700 font-medium" %>
+  </div>
+</div>
+
+<script>
+  function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+      content.classList.add('hidden');
+    });
+
+    // Remove active class from all tabs
+    document.querySelectorAll('.tab-button').forEach(button => {
+      button.classList.remove('active', 'border-blue-500', 'text-blue-600');
+      button.classList.add('border-transparent', 'text-gray-500');
+    });
+
+    // Show selected tab content
+    document.getElementById(tabName + '-content').classList.remove('hidden');
+
+    // Add active class to selected tab
+    const activeTab = document.getElementById(tabName + '-tab');
+    activeTab.classList.add('active', 'border-blue-500', 'text-blue-600');
+    activeTab.classList.remove('border-transparent', 'text-gray-500');
+  }
+</script>
