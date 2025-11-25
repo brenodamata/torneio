@@ -10,6 +10,7 @@ one:
   day_number: 1
   num_teams: 8
   format_type: "groups_knockout"
+  status: "draft"
 
 two:
   name: "Category 2"
@@ -17,3 +18,4 @@ two:
   day_number: 1
   num_teams: 8
   format_type: "groups_knockout"
+  status: "draft"

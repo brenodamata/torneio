@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   # Tournaments and nested resources
   resources :tournaments do
     resources :categories, shallow: true do
+      member do
+        post :advance_phase
+      end
       resources :groups, shallow: true do
         post :generate, on: :collection
       end

@@ -1,6 +1,6 @@
 class CategoriesController < ApplicationController
   before_action :set_tournament, only: [:index, :new, :create]
-  before_action :set_category, only: [:show, :edit, :update, :destroy]
+  before_action :set_category, only: [:show, :edit, :update, :destroy, :advance_phase]
 
   def index
     @categories = @tournament.categories.order(:display_order, :name)
@@ -39,6 +39,24 @@ class CategoriesController < ApplicationController
   def destroy
     @category.destroy
     redirect_to tournament_categories_url(@tournament), notice: "Category was successfully deleted."
+  end
+
+  def advance_phase
+    if @category.can_advance?
+      previous_phase = @category.phase_name
+
+      if @category.advance_phase!
+        new_phase = @category.phase_name
+        redirect_to category_path(@category),
+                    notice: "Category advanced from #{previous_phase} to #{new_phase}."
+      else
+        redirect_to category_path(@category),
+                    alert: "Failed to advance category phase. Please try again."
+      end
+    else
+      redirect_to category_path(@category),
+                  alert: "Cannot advance phase: #{@category.next_action_message}"
+    end
   end
 
   private

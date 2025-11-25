@@ -1,0 +1,151 @@
+<div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg shadow-sm border border-blue-200 p-6 mb-6">
+  <div class="flex items-start justify-between">
+    <div class="flex-1">
+      <div class="flex items-center gap-3 mb-3">
+        <h3 class="text-lg font-semibold text-gray-900">Tournament Phase</h3>
+        <%
+          phase_badge_classes = case category.status
+          when 'draft', 'registration_open', 'registration_closed'
+            'bg-gray-100 text-gray-700 border-gray-300'
+          when 'groups_in_progress', 'groups_complete'
+            'bg-blue-100 text-blue-700 border-blue-300'
+          when 'repechage_in_progress', 'repechage_complete'
+            'bg-yellow-100 text-yellow-700 border-yellow-300'
+          when 'knockout_in_progress'
+            'bg-purple-100 text-purple-700 border-purple-300'
+          when 'completed'
+            'bg-green-100 text-green-700 border-green-300'
+          else
+            'bg-gray-100 text-gray-700 border-gray-300'
+          end
+        %>
+        <span class="px-3 py-1 text-sm font-medium rounded-full border <%= phase_badge_classes %>">
+          <%= category.phase_name %>
+        </span>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-start gap-2">
+          <svg class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-gray-700 mb-1">Next Step:</p>
+            <p class="text-gray-600"><%= category.next_action_message %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Progress Indicator -->
+      <% unless category.completed? %>
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-700">Tournament Progress</span>
+            <%
+              phase_index = Category::STATUSES.index(category.status) || 0
+              total_phases = Category::STATUSES.length - 1
+              progress_percentage = ((phase_index.to_f / total_phases) * 100).round
+            %>
+            <span class="text-sm text-gray-600"><%= progress_percentage %>%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: <%= progress_percentage %>%"></div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Phase-specific progress -->
+      <% if category.groups_in_progress? && category.total_group_matches_count > 0 %>
+        <div class="text-sm text-gray-600">
+          Group matches: <%= category.completed_group_matches_count %> / <%= category.total_group_matches_count %> completed
+        </div>
+      <% elsif category.repechage_in_progress? && category.total_repechage_matches_count > 0 %>
+        <div class="text-sm text-gray-600">
+          Repechage matches: <%= category.completed_repechage_matches_count %> / <%= category.total_repechage_matches_count %> completed
+        </div>
+      <% elsif category.knockout_in_progress? && category.total_bracket_matches_count > 0 %>
+        <div class="text-sm text-gray-600">
+          Bracket matches: <%= category.completed_bracket_matches_count %> / <%= category.total_bracket_matches_count %> completed
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Action Button -->
+    <div class="ml-6">
+      <% if category.completed? %>
+        <div class="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span class="font-medium">Complete</span>
+        </div>
+      <% elsif category.can_advance? %>
+        <%= button_to advance_phase_category_path(category),
+            method: :post,
+            data: { turbo_confirm: "Are you sure you want to advance to the next phase?" },
+            class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 shadow-md hover:shadow-lg flex items-center gap-2" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+          <span>Advance Phase</span>
+        <% end %>
+      <% else %>
+        <div class="px-4 py-3 bg-gray-100 text-gray-600 rounded-lg border border-gray-300">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <span class="font-medium text-sm">Requirements Not Met</span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Phase Timeline -->
+  <div class="mt-6 pt-6 border-t border-blue-200">
+    <div class="flex items-center justify-between text-xs">
+      <%
+        phases = [
+          { key: 'draft', label: 'Draft' },
+          { key: 'registration_closed', label: 'Registration' },
+          { key: 'groups_complete', label: 'Groups', show_if: category.has_groups? },
+          { key: 'repechage_complete', label: 'Repechage', show_if: category.needs_repechage? },
+          { key: 'knockout_in_progress', label: 'Knockout' },
+          { key: 'completed', label: 'Complete' }
+        ].select { |p| p[:show_if] != false }
+      %>
+
+      <% phases.each_with_index do |phase, index| %>
+        <%
+          current_index = Category::STATUSES.index(category.status) || 0
+          phase_index = Category::STATUSES.index(phase[:key]) || 0
+          is_completed = current_index > phase_index
+          is_current = current_index == phase_index
+        %>
+
+        <div class="flex flex-col items-center <%= 'flex-1' unless index == phases.length - 1 %>">
+          <div class="flex items-center w-full">
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center <%= is_completed ? 'bg-green-500 text-white' : is_current ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600' %>">
+                <% if is_completed %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                <% else %>
+                  <%= index + 1 %>
+                <% end %>
+              </div>
+              <span class="mt-2 text-center font-medium <%= is_current ? 'text-blue-700' : is_completed ? 'text-green-700' : 'text-gray-500' %>">
+                <%= phase[:label] %>
+              </span>
+            </div>
+            <% unless index == phases.length - 1 %>
+              <div class="flex-1 h-1 mx-2 <%= is_completed ? 'bg-green-500' : 'bg-gray-300' %>"></div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
