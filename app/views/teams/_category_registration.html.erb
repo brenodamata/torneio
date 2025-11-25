@@ -1,0 +1,118 @@
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-semibold text-gray-900">Category Registrations</h2>
+  </div>
+
+  <!-- Registered Categories -->
+  <% if @categories.any? %>
+    <div class="mb-6">
+      <h3 class="text-sm font-medium text-gray-700 mb-3">Registered Categories</h3>
+      <div class="space-y-3">
+        <% @categories.each do |category| %>
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-semibold text-gray-900"><%= category.name %></h3>
+              <%
+                cat_status_classes = case category.status
+                when 'draft', 'registration_open'
+                  'bg-gray-100 text-gray-700'
+                when 'registration_closed'
+                  'bg-yellow-100 text-yellow-700'
+                when 'groups_in_progress', 'groups_complete'
+                  'bg-blue-100 text-blue-700'
+                when 'repechage_in_progress', 'repechage_complete'
+                  'bg-purple-100 text-purple-700'
+                when 'knockout_in_progress'
+                  'bg-orange-100 text-orange-700'
+                when 'completed'
+                  'bg-green-100 text-green-700'
+                else
+                  'bg-gray-100 text-gray-700'
+                end
+              %>
+              <span class="px-2 py-1 text-xs font-medium rounded-full <%= cat_status_classes %>">
+                <%= category.phase_name %>
+              </span>
+            </div>
+            <div class="space-y-1 text-sm text-gray-600">
+              <div class="flex justify-between">
+                <span>Day:</span>
+                <span class="font-medium">Day <%= category.day_number %></span>
+              </div>
+              <div class="flex justify-between">
+                <span>Format:</span>
+                <span class="font-medium"><%= category.format_type.titleize %></span>
+              </div>
+              <div class="flex justify-between">
+                <span>Teams:</span>
+                <span class="font-medium"><%= category.teams.count %>/<%= category.num_teams %></span>
+              </div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <%= link_to "View Category", category_path(category), class: "text-blue-600 hover:text-blue-700 text-sm font-medium" %>
+              <% if category.registration_open? || category.draft? %>
+                <% registration = TeamCategoryRegistration.find_by(category_id: category.id, team_id: @team.id) %>
+                <% if registration %>
+                  <%= button_to "Unregister", 
+                      team_category_registration_path(registration), 
+                      method: :delete,
+                      class: "text-red-600 hover:text-red-700 text-sm font-medium",
+                      form: { data: { turbo_confirm: "Remove #{@team.name} from #{category.name}?" } } %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center py-8 mb-6">
+      <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      <p class="text-gray-600">This team is not registered in any categories yet</p>
+    </div>
+  <% end %>
+
+  <!-- Available Categories -->
+  <% if @team.team_players.count == 2 %>
+    <% available_categories = @tournament.categories.where(status: ['draft', 'registration_open']).where.not(id: @categories.pluck(:id)) %>
+    <% available_categories = available_categories.select { |cat| cat.teams.count < cat.num_teams } %>
+    
+    <% if available_categories.any? %>
+      <div>
+        <h3 class="text-sm font-medium text-gray-700 mb-3">Available Categories</h3>
+        <div class="space-y-2">
+          <% available_categories.each do |category| %>
+            <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+              <div class="flex-1">
+                <h4 class="font-medium text-gray-900"><%= category.name %></h4>
+                <p class="text-xs text-gray-600">
+                  Day <%= category.day_number %> • <%= category.format_type.titleize %> • 
+                  <%= category.teams.count %>/<%= category.num_teams %> teams
+                </p>
+              </div>
+              <%= button_to "Register", 
+                  category_team_category_registrations_path(category, team_id: @team.id), 
+                  method: :post,
+                  class: "ml-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-1.5 px-4 rounded transition duration-200",
+                  form: { data: { turbo_confirm: "Register #{@team.name} to #{category.name}?" } } %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+        <p class="text-sm text-gray-600">
+          No categories available for registration at this time.
+        </p>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+      <p class="text-sm text-yellow-800">
+        <strong>Team Incomplete:</strong> This team must have exactly 2 players before it can be registered to categories.
+      </p>
+    </div>
+  <% end %>
+</div>

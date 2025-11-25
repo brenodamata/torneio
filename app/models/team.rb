@@ -18,6 +18,8 @@ class Team < ApplicationRecord
 
   def name
     "#{players.first.name} & #{players.last.name}"
+  rescue NoMethodError
+    super
   end
 
   private

@@ -70,6 +70,9 @@
         <button onclick="showTab('overview')" id="overview-tab" class="tab-button active border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
           Overview
         </button>
+        <button onclick="showTab('registration')" id="registration-tab" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+          Team Registration
+        </button>
         <button onclick="showTab('teams')" id="teams-tab" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
           Teams (<%= @category.teams.count %>)
         </button>
@@ -89,7 +92,9 @@
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h2 class="text-xl font-semibold text-gray-900 mb-4">Category Details</h2>
         <div class="space-y-3">
-          <div class="flex justify-between">
+          <div class="flex justify-between">Let's work on registering teams and players into a category.
+
+
             <span class="text-gray-600">Name:</span>
             <span class="font-medium text-gray-900"><%= @category.name %></span>
           </div>
@@ -172,6 +177,11 @@
         </div>
       </div>
     <% end %>
+  </div>
+
+  <!-- Team Registration Tab -->
+  <div id="registration-content" class="tab-content hidden">
+    <%= render 'team_registration', category: @category, tournament: @tournament %>
   </div>
 
   <!-- Teams Tab -->

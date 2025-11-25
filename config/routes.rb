@@ -14,6 +14,7 @@ Rails.application.routes.draw do
         post :generate, on: :collection
       end
       resources :brackets, shallow: true, only: [:show, :create]
+      resources :team_category_registrations, only: [:create, :destroy]
     end
     resources :teams do
       resources :team_players, only: [:create, :destroy]
