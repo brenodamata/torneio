@@ -81,12 +81,12 @@ class BracketGeneratorService
     matches.each do |match|
       if match.team_1.present? && match.team_2.nil?
         # Bye for Team 1
-        match.update!(winner: match.team_1, status: 'completed', notes: 'Bye')
+        match.update!(winner: match.team_1, status: 'completed', notes: 'Bye', completed_at: Time.current)
         # We need next round matches to advance to... 
         # This requires generating the full tree structure first.
       elsif match.team_1.nil? && match.team_2.nil?
          # Empty match (double bye)
-         match.update!(status: 'completed', notes: 'Bye')
+         match.update!(status: 'completed', notes: 'Bye', completed_at: Time.current)
       end
     end
     
@@ -121,14 +121,28 @@ class BracketGeneratorService
         m1.update!(winner_next_match: next_match)
         m2.update!(winner_next_match: next_match)
         
-        # If previous match was a bye/completed, advance winner immediately
+        # Determine if feeding matches are byes (completed with no winner)
+        m1_is_bye = m1.completed_at.present? && m1.winner_id.nil?
+        m2_is_bye = m2.completed_at.present? && m2.winner_id.nil?
+        
+        # Advance winners if present
         if m1.winner_id.present?
-           # Logic to advance winner to next_match team_1
            next_match.update!(team_1: m1.winner)
         end
         if m2.winner_id.present?
-           # Logic to advance winner to next_match team_2
            next_match.update!(team_2: m2.winner)
+        end
+        
+        # Handle Double Byes (Bye vs Bye)
+        if m1_is_bye && m2_is_bye
+           next_match.update!(status: 'completed', notes: 'Bye', completed_at: Time.current)
+        end
+        
+        # Handle Single Byes (Team vs Bye) - ONLY if the team is already present
+        if m1.winner_id.present? && m2_is_bye
+           next_match.update!(winner: m1.winner, status: 'completed', notes: 'Bye', completed_at: Time.current)
+        elsif m2.winner_id.present? && m1_is_bye
+           next_match.update!(winner: m2.winner, status: 'completed', notes: 'Bye', completed_at: Time.current)
         end
       end
       

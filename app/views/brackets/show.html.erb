@@ -1,8 +1,21 @@
-<div class="container mx-auto px-4 py-8">
+<div class="container mx-auto px-4 py-8" data-controller="bracket" data-bracket-id-value="<%= @bracket.id %>">
   <div class="mb-6">
     <%= link_to "← Back to Category", category_path(@bracket.category), class: "text-blue-600 hover:text-blue-800" %>
     <h1 class="text-3xl font-bold text-gray-800 mt-2"><%= @bracket.bracket_type.titleize %> Bracket</h1>
     <p class="text-gray-600"><%= @bracket.category.name %></p>
+    <% if @bracket.status == 'completed' %>
+      <% final_match = @bracket.bracket_matches.find_by(winner_next_match_id: nil, loser_next_match_id: nil) %>
+      <% if final_match&.winner.present? %>
+        <div class="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
+          <div class="flex items-center gap-2">
+            <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+            <span class="text-lg font-semibold text-green-800">Tournament Winner: <%= final_match.winner.name %></span>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
   </div>
 
   <div class="flex overflow-x-auto space-x-8 pb-8">
@@ -11,24 +24,7 @@
         <h2 class="text-xl font-semibold text-gray-700 mb-4 text-center">Round <%= round %></h2>
         <div class="space-y-6">
           <% matches.each do |match| %>
-            <div class="bg-white shadow rounded-lg overflow-hidden border border-gray-200">
-              <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
-                <span class="text-xs font-medium text-gray-500">Match #<%= match.match_number %></span>
-                <span class="text-xs text-gray-400"><%= match.status.humanize %></span>
-              </div>
-              <div class="p-4">
-                <!-- Team 1 -->
-                <div class="flex justify-between items-center mb-2 <%= 'font-bold' if match.winner_id == match.team_1_id %>">
-                  <span class="truncate"><%= match.team_1&.name || 'TBD' %></span>
-                  <span class="bg-gray-100 px-2 py-1 rounded text-sm"><%= match.team_1_score || '-' %></span>
-                </div>
-                <!-- Team 2 -->
-                <div class="flex justify-between items-center <%= 'font-bold' if match.winner_id == match.team_2_id %>">
-                  <span class="truncate"><%= match.team_2&.name || 'TBD' %></span>
-                  <span class="bg-gray-100 px-2 py-1 rounded text-sm"><%= match.team_2_score || '-' %></span>
-                </div>
-              </div>
-            </div>
+            <%= render 'bracket_matches/match', match: match %>
           <% end %>
         </div>
       </div>

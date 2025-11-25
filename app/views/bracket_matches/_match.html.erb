@@ -1,0 +1,96 @@
+<div class="bg-white shadow rounded-lg overflow-hidden border border-gray-200" data-controller="bracket-match" data-bracket-match-id-value="<%= match.id %>">
+  <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+    <span class="text-xs font-medium text-gray-500">Match #<%= match.match_number %></span>
+    <%
+      status_badge = case match.status
+      when 'pending'
+        'bg-gray-100 text-gray-600'
+      when 'ready'
+        'bg-blue-100 text-blue-700'
+      when 'in_progress'
+        'bg-yellow-100 text-yellow-700'
+      when 'completed'
+        'bg-green-100 text-green-700'
+      else
+        'bg-gray-100 text-gray-600'
+      end
+    %>
+    <span class="text-xs px-2 py-1 rounded-full <%= status_badge %>"><%= match.status.humanize %></span>
+  </div>
+
+  <% if match.completed_at.present? %>
+    <!-- Completed match - read-only -->
+    <div class="p-4">
+      <!-- Team 1 -->
+      <div class="flex justify-between items-center mb-2 <%= 'font-bold text-green-700' if match.winner_id == match.team_1_id %>">
+        <div class="flex items-center gap-2">
+          <% if match.winner_id == match.team_1_id %>
+            <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          <% end %>
+          <span class="truncate"><%= match.team_1&.name || 'TBD' %></span>
+        </div>
+        <span class="bg-gray-100 px-3 py-1 rounded-md text-sm font-semibold"><%= match.team_1_score || '-' %></span>
+      </div>
+      <!-- Team 2 -->
+      <div class="flex justify-between items-center <%= 'font-bold text-green-700' if match.winner_id == match.team_2_id %>">
+        <div class="flex items-center gap-2">
+          <% if match.winner_id == match.team_2_id %>
+            <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          <% end %>
+          <span class="truncate"><%= match.team_2&.name || 'TBD' %></span>
+        </div>
+        <span class="bg-gray-100 px-3 py-1 rounded-md text-sm font-semibold"><%= match.team_2_score || '-' %></span>
+      </div>
+      <% if match.completed_at.present? %>
+        <div class="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-500 text-center">
+          Completed <%= match.completed_at.strftime("%b %d, %H:%M") %>
+        </div>
+      <% end %>
+    </div>
+  <% elsif match.team_1.present? && match.team_2.present? %>
+    <!-- Active match - editable -->
+    <%= form_with model: match, url: bracket_match_path(match), method: :patch, data: { turbo: true, action: "turbo:submit-end->bracket-match#handleSubmit" }, class: "p-4" do |f| %>
+      <!-- Team 1 -->
+      <div class="flex justify-between items-center mb-3">
+        <span class="truncate font-medium text-gray-700 flex-1"><%= match.team_1.name %></span>
+        <%= f.number_field :team_1_score,
+            class: "w-16 px-2 py-1 border border-gray-300 rounded-md text-center focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
+            placeholder: "0",
+            min: 0 %>
+      </div>
+      <!-- Team 2 -->
+      <div class="flex justify-between items-center mb-3">
+        <span class="truncate font-medium text-gray-700 flex-1"><%= match.team_2.name %></span>
+        <%= f.number_field :team_2_score,
+            class: "w-16 px-2 py-1 border border-gray-300 rounded-md text-center focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
+            placeholder: "0",
+            min: 0 %>
+      </div>
+      <!-- Submit Button -->
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <%= f.submit "Save Scores", class: "w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 text-sm" %>
+      </div>
+    <% end %>
+  <% else %>
+    <!-- Pending match - waiting for teams -->
+    <div class="p-4">
+      <div class="flex justify-between items-center mb-2 text-gray-400">
+        <span class="truncate"><%= match.team_1&.name || 'TBD' %></span>
+        <span class="bg-gray-100 px-3 py-1 rounded-md text-sm">-</span>
+      </div>
+      <div class="flex justify-between items-center text-gray-400">
+        <span class="truncate"><%= match.team_2&.name || 'TBD' %></span>
+        <span class="bg-gray-100 px-3 py-1 rounded-md text-sm">-</span>
+      </div>
+      <% if match.team_1.nil? || match.team_2.nil? %>
+        <div class="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-500 text-center">
+          Waiting for previous matches
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

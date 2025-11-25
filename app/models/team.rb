@@ -12,6 +12,14 @@ class Team < ApplicationRecord
   validates :status, presence: true, inclusion: { in: %w[active withdrawn disqualified] }
   validate :must_have_exactly_two_players
 
+  def to_s
+    "#{players.first.name} & #{players.last.name}"
+  end
+
+  def name
+    "#{players.first.name} & #{players.last.name}"
+  end
+
   private
 
   def must_have_exactly_two_players
