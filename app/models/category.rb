@@ -210,7 +210,7 @@ class Category < ApplicationRecord
   end
 
   def completed_bracket_matches_count
-    brackets.sum { |b| b.bracket_matches.where.not(team_1_score: nil, team_2_score: nil).count }
+    brackets.sum { |b| b.bracket_matches.where(status: 'completed').count }
   end
 
   private
@@ -242,6 +242,6 @@ class Category < ApplicationRecord
     all_matches = brackets.flat_map(&:bracket_matches)
     return false if all_matches.empty?
 
-    all_matches.all? { |m| m.team_1_score.present? && m.team_2_score.present? }
+    all_matches.all? { |m| m.status == 'completed' }
   end
 end
