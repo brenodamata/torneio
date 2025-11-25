@@ -79,7 +79,7 @@
               <h4 class="text-sm font-medium text-gray-500 mb-2">Day <%= day %></h4>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <% categories.each do |category| %>
-                  <%= link_to [@tournament, category], class: "block bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition duration-150" do %>
+                  <%= link_to category_path(category), class: "block bg-gray-50 hover:bg-gray-100 rounded-lg p-4 transition duration-150" do %>
                     <div class="flex justify-between items-start">
                       <div>
                         <h5 class="font-semibold text-gray-900"><%= category.name %></h5>

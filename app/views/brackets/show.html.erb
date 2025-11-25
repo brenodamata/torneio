@@ -1,0 +1,37 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="mb-6">
+    <%= link_to "← Back to Category", category_path(@bracket.category), class: "text-blue-600 hover:text-blue-800" %>
+    <h1 class="text-3xl font-bold text-gray-800 mt-2"><%= @bracket.bracket_type.titleize %> Bracket</h1>
+    <p class="text-gray-600"><%= @bracket.category.name %></p>
+  </div>
+
+  <div class="flex overflow-x-auto space-x-8 pb-8">
+    <% @matches.group_by(&:round_number).each do |round, matches| %>
+      <div class="flex-none w-80">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4 text-center">Round <%= round %></h2>
+        <div class="space-y-6">
+          <% matches.each do |match| %>
+            <div class="bg-white shadow rounded-lg overflow-hidden border border-gray-200">
+              <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+                <span class="text-xs font-medium text-gray-500">Match #<%= match.match_number %></span>
+                <span class="text-xs text-gray-400"><%= match.status.humanize %></span>
+              </div>
+              <div class="p-4">
+                <!-- Team 1 -->
+                <div class="flex justify-between items-center mb-2 <%= 'font-bold' if match.winner_id == match.team_1_id %>">
+                  <span class="truncate"><%= match.team_1&.name || 'TBD' %></span>
+                  <span class="bg-gray-100 px-2 py-1 rounded text-sm"><%= match.team_1_score || '-' %></span>
+                </div>
+                <!-- Team 2 -->
+                <div class="flex justify-between items-center <%= 'font-bold' if match.winner_id == match.team_2_id %>">
+                  <span class="truncate"><%= match.team_2&.name || 'TBD' %></span>
+                  <span class="bg-gray-100 px-2 py-1 rounded text-sm"><%= match.team_2_score || '-' %></span>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

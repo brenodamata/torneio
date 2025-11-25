@@ -4,8 +4,14 @@
 # model remove the "{}" from the fixture names and add the columns immediately
 # below each fixture, per the syntax in the comments below
 #
-one: {}
-# column: value
-#
-two: {}
-# column: value
+one:
+  group: one
+  team_1: one
+  team_2: two
+  status: "scheduled"
+
+two:
+  group: one
+  team_1: two
+  team_2: one
+  status: "scheduled"

@@ -8,3 +8,17 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* ActionCable standings update animation */
+@keyframes standingsUpdate {
+  0% {
+    background-color: rgba(59, 130, 246, 0.1);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.standings-updated {
+  animation: standingsUpdate 1s ease-out;
+}

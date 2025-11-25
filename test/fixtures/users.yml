@@ -4,8 +4,14 @@
 # model remove the "{}" from the fixture names and add the columns immediately
 # below each fixture, per the syntax in the comments below
 #
-one: {}
-# column: value
-#
-two: {}
-# column: value
+one:
+  name: "User 1"
+  email: "user1@example.com"
+  password_digest: <%= BCrypt::Password.create('secret') %>
+  role: "admin"
+
+two:
+  name: "User 2"
+  email: "user2@example.com"
+  password_digest: <%= BCrypt::Password.create('secret') %>
+  role: "scorekeeper"

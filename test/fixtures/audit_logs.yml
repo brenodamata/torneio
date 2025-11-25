@@ -4,8 +4,14 @@
 # model remove the "{}" from the fixture names and add the columns immediately
 # below each fixture, per the syntax in the comments below
 #
-one: {}
-# column: value
-#
-two: {}
-# column: value
+one:
+  action: "create"
+  tournament: one
+  user: one
+  resource: one (Tournament)
+
+two:
+  action: "update"
+  tournament: one
+  user: one
+  resource: one (Tournament)

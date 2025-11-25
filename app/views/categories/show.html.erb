@@ -26,8 +26,8 @@
         <p class="text-gray-600">Day <%= @category.day_number %> • <%= @category.format_type.titleize %></p>
       </div>
       <div class="flex gap-2">
-        <%= link_to "Edit", edit_tournament_category_path(@tournament, @category), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
-        <%= button_to "Delete", tournament_category_path(@tournament, @category), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this category?" }, class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+        <%= link_to "Edit", edit_category_path(@category), class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+        <%= button_to "Delete", category_path(@category), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this category?" }, class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
       </div>
     </div>
 
@@ -203,12 +203,12 @@
         <h2 class="text-xl font-semibold text-gray-900 mb-4">Groups</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <% @groups.each do |group| %>
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <%= link_to group_path(group), class: "block bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200" do %>
               <h3 class="text-lg font-semibold text-gray-900 mb-3"><%= group.name %></h3>
               <div class="text-sm text-gray-600">
                 <%= pluralize(group.teams.count, 'team') %>
               </div>
-            </div>
+            <% end %>
           <% end %>
         </div>
       </div>
@@ -220,12 +220,12 @@
         <h2 class="text-xl font-semibold text-gray-900 mb-4">Brackets</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <% @brackets.each do |bracket| %>
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <%= link_to bracket_path(bracket), class: "block bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200" do %>
               <h3 class="text-lg font-semibold text-gray-900 mb-2"><%= bracket.bracket_type.titleize %></h3>
               <div class="text-sm text-gray-600">
-                Round <%= bracket.round_number %>
+                <%= pluralize(bracket.bracket_matches.count, 'match') %>
               </div>
-            </div>
+            <% end %>
           <% end %>
         </div>
       </div>
@@ -234,7 +234,11 @@
     <!-- Empty State -->
     <% if @groups.empty? && @brackets.empty? %>
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
-        <p class="text-gray-600">No tournament structure has been created yet.</p>
+        <p class="text-gray-600 mb-4">No tournament structure has been created yet.</p>
+        <div class="space-x-4">
+          <%= button_to "Generate Groups", generate_category_groups_path(@category), method: :post, class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+          <%= button_to "Generate Bracket", category_brackets_path(@category), method: :post, class: "bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200" %>
+        </div>
       </div>
     <% end %>
   </div>

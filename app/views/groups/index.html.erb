@@ -1,0 +1,24 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Groups for <%= @category.name %></h1>
+    <%= button_to "Generate Groups", generate_category_groups_path(@category), method: :post, class: "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" %>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @groups.each do |group| %>
+      <%= link_to group_path(group), class: "block bg-white shadow rounded-lg p-6 hover:shadow-lg transition duration-200" do %>
+        <h2 class="text-xl font-semibold mb-4 text-gray-700"><%= group.name %></h2>
+        <div class="text-sm text-gray-500">
+          <p><%= group.teams.count %> Teams</p>
+          <p><%= group.status.humanize %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @groups.empty? %>
+    <div class="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+      <p class="text-gray-500">No groups generated yet.</p>
+    </div>
+  <% end %>
+</div>

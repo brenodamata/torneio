@@ -1,5 +1,5 @@
 class CategoriesController < ApplicationController
-  before_action :set_tournament
+  before_action :set_tournament, only: [:index, :new, :create]
   before_action :set_category, only: [:show, :edit, :update, :destroy]
 
   def index
@@ -19,7 +19,7 @@ class CategoriesController < ApplicationController
     @category = @tournament.categories.new(category_params)
 
     if @category.save
-      redirect_to [@tournament, @category], notice: "Category was successfully created."
+      redirect_to category_path(@category), notice: "Category was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -30,7 +30,7 @@ class CategoriesController < ApplicationController
 
   def update
     if @category.update(category_params)
-      redirect_to [@tournament, @category], notice: "Category was successfully updated."
+      redirect_to category_path(@category), notice: "Category was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -48,7 +48,8 @@ class CategoriesController < ApplicationController
   end
 
   def set_category
-    @category = @tournament.categories.find(params[:id])
+    @category = Category.find(params[:id])
+    @tournament = @category.tournament
   end
 
   def category_params

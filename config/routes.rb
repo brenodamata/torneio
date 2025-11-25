@@ -6,13 +6,23 @@ Rails.application.routes.draw do
 
   # Tournaments and nested resources
   resources :tournaments do
-    resources :categories
+    resources :categories, shallow: true do
+      resources :groups, shallow: true do
+        post :generate, on: :collection
+      end
+      resources :brackets, shallow: true, only: [:show, :create]
+    end
     resources :teams do
       resources :team_players, only: [:create, :destroy]
     end
     resources :players
     resources :courts
   end
+  
+  # ActionCable
+  mount ActionCable.server => '/cable'
+  
+  resources :group_matches, only: [:update]
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
