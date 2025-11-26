@@ -17,9 +17,26 @@ class PlayersController < ApplicationController
     @player = Player.new(player_params)
 
     if @player.save
-      redirect_to @player, notice: "Player was successfully created."
+      # If creating from team page, add player to team and redirect back
+      if params[:redirect_to_team].present? && params[:team_id].present? && params[:tournament_id].present?
+        tournament = Tournament.find(params[:tournament_id])
+        team = tournament.teams.find(params[:team_id])
+        
+        # Create team_player association
+        TeamPlayer.create!(team: team, player: @player)
+        
+        redirect_to params[:redirect_to_team], notice: "#{@player.name} was created and added to the team."
+      else
+        respond_to do |format|
+          format.html { redirect_to @player, notice: "Player was successfully created." }
+          format.json { render json: { id: @player.id, name: @player.name, email: @player.email }, status: :created }
+        end
+      end
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @player.errors, status: :unprocessable_entity }
+      end
     end
   end
 

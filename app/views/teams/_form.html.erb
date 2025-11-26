@@ -1,4 +1,4 @@
-<%= form_with(model: [@tournament, @team], class: "space-y-6") do |form| %>
+<%= form_with(model: [@tournament, @team], class: "space-y-6", id: "team-form") do |form| %>
   <!-- Error Messages -->
   <% if @team.errors.any? %>
     <div class="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -23,56 +23,336 @@
   <% end %>
 
   <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <h2 class="text-xl font-semibold text-gray-900 mb-6">Team Information</h2>
+    <h2 class="text-xl font-semibold text-gray-900 mb-6">Team Players</h2>
+
+    <!-- Hidden field for auto-generated team name -->
+    <%= form.hidden_field :name, id: "team-name-field" %>
+    
+    <!-- Hidden fields for player IDs and positions -->
+    <input type="hidden" name="left_player_id" id="left-player-id">
+    <input type="hidden" name="right_player_id" id="right-player-id">
+
+    <!-- Team Name Preview -->
+    <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <label class="block text-sm font-medium text-gray-700 mb-2">Team Name (Auto-generated)</label>
+      <div id="team-name-preview" class="text-lg font-semibold text-gray-900">
+        Select both players to see team name
+      </div>
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Team Name -->
-      <div>
-        <%= form.label :name, "Team Name", class: "block text-sm font-medium text-gray-700 mb-2" %>
-        <%= form.text_field :name, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent #{@team.errors[:name].any? ? 'border-red-500' : ''}", placeholder: "e.g., Thunder Strike" %>
-        <% if @team.errors[:name].any? %>
-          <p class="mt-1 text-sm text-red-600"><%= @team.errors[:name].first %></p>
-        <% end %>
+      <!-- Left Position Player -->
+      <div class="p-4 bg-gray-50 rounded-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-gray-900">Left Position</h3>
+          <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full" id="left-status">Required</span>
+        </div>
+        
+        <div id="left-player-display" class="hidden mb-3 p-3 bg-white rounded-lg border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-medium text-gray-900" id="left-player-name"></p>
+              <p class="text-xs text-gray-600" id="left-player-email"></p>
+            </div>
+            <button type="button" onclick="clearPlayer('left')" class="text-red-600 hover:text-red-700 text-sm font-medium">
+              Change
+            </button>
+          </div>
+        </div>
+
+        <div id="left-player-select">
+          <input type="text" id="left-search" placeholder="Search players..." 
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 mb-2"
+                 onkeyup="filterPlayers('left')">
+          <div class="max-h-48 overflow-y-auto space-y-1 mb-3">
+            <% @players.each do |player| %>
+              <div class="player-item-left flex items-center justify-between p-2 bg-white rounded hover:bg-gray-100 transition-colors cursor-pointer" 
+                   data-id="<%= player.id %>"
+                   data-name="<%= player.name %>"
+                   data-email="<%= player.email %>"
+                   data-search="<%= player.name.downcase %>"
+                   onclick="selectPlayer('left', <%= player.id %>, '<%= player.name.gsub("'", "\\\\'") %>', '<%= player.email %>')">
+                <div class="flex-1">
+                  <p class="font-medium text-gray-900 text-sm"><%= player.name %></p>
+                  <% if player.email.present? %>
+                    <p class="text-xs text-gray-600"><%= player.email %></p>
+                  <% end %>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Create New Player Button -->
+          <button type="button" onclick="showCreatePlayer('left')" class="w-full text-center py-2 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Create New Player
+          </button>
+          
+          <!-- Create Player Form (Hidden) -->
+          <div id="left-create-form" class="hidden mt-3 p-3 bg-white border border-gray-300 rounded-lg">
+            <h4 class="font-semibold text-gray-900 mb-3">Create New Player</h4>
+            <div class="space-y-2">
+              <input type="text" id="left-new-name" placeholder="Player Name *"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 text-sm">
+              <input type="email" id="left-new-email" placeholder="Email"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 text-sm">
+              <input type="tel" id="left-new-phone" placeholder="Phone"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 text-sm">
+              <div class="flex gap-2 pt-2">
+                <button type="button" onclick="createAndSelectPlayer('left')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-3 rounded transition duration-200">
+                  Create & Select
+                </button>
+                <button type="button" onclick="hideCreatePlayer('left')" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium py-2 px-3 rounded transition duration-200">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Status -->
-      <div>
-        <%= form.label :status, "Status", class: "block text-sm font-medium text-gray-700 mb-2" %>
-        <%= form.select :status,
-          [
-            ["Active", "active"],
-            ["Withdrawn", "withdrawn"],
-            ["Disqualified", "disqualified"]
-          ],
-          {},
-          class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent #{@team.errors[:status].any? ? 'border-red-500' : ''}"
-        %>
-        <% if @team.errors[:status].any? %>
-          <p class="mt-1 text-sm text-red-600"><%= @team.errors[:status].first %></p>
-        <% end %>
+      <!-- Right Position Player -->
+      <div class="p-4 bg-gray-50 rounded-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-gray-900">Right Position</h3>
+          <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full" id="right-status">Required</span>
+        </div>
+        
+        <div id="right-player-display" class="hidden mb-3 p-3 bg-white rounded-lg border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-medium text-gray-900" id="right-player-name"></p>
+              <p class="text-xs text-gray-600" id="right-player-email"></p>
+            </div>
+            <button type="button" onclick="clearPlayer('right')" class="text-red-600 hover:text-red-700 text-sm font-medium">
+              Change
+            </button>
+          </div>
+        </div>
+
+        <div id="right-player-select">
+          <input type="text" id="right-search" placeholder="Search players..." 
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 mb-2"
+                 onkeyup="filterPlayers('right')">
+          <div class="max-h-48 overflow-y-auto space-y-1 mb-3">
+            <% @players.each do |player| %>
+              <div class="player-item-right flex items-center justify-between p-2 bg-white rounded hover:bg-gray-100 transition-colors cursor-pointer" 
+                   data-id="<%= player.id %>"
+                   data-name="<%= player.name %>"
+                   data-email="<%= player.email %>"
+                   data-search="<%= player.name.downcase %>"
+                   onclick="selectPlayer('right', <%= player.id %>, '<%= player.name.gsub("'", "\\\\'") %>', '<%= player.email %>')">
+                <div class="flex-1">
+                  <p class="font-medium text-gray-900 text-sm"><%= player.name %></p>
+                  <% if player.email.present? %>
+                    <p class="text-xs text-gray-600"><%= player.email %></p>
+                  <% end %>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Create New Player Button -->
+          <button type="button" onclick="showCreatePlayer('right')" class="w-full text-center py-2 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Create New Player
+          </button>
+          
+          <!-- Create Player Form (Hidden) -->
+          <div id="right-create-form" class="hidden mt-3 p-3 bg-white border border-gray-300 rounded-lg">
+            <h4 class="font-semibold text-gray-900 mb-3">Create New Player</h4>
+            <div class="space-y-2">
+              <input type="text" id="right-new-name" placeholder="Player Name *"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 text-sm">
+              <input type="email" id="right-new-email" placeholder="Email"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 text-sm">
+              <input type="tel" id="right-new-phone" placeholder="Phone"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 text-sm">
+              <div class="flex gap-2 pt-2">
+                <button type="button" onclick="createAndSelectPlayer('right')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-3 rounded transition duration-200">
+                  Create & Select
+                </button>
+                <button type="button" onclick="hideCreatePlayer('right')" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium py-2 px-3 rounded transition duration-200">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Info Note -->
-    <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-      <div class="flex">
-        <div class="flex-shrink-0">
-          <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-          </svg>
-        </div>
-        <div class="ml-3">
-          <p class="text-sm text-blue-700">
-            <strong>Note:</strong> Teams must have exactly 2 players. You can add players to the team after creating it.
-          </p>
-        </div>
-      </div>
-    </div>
+    <!-- Status Field (hidden by default, set to active) -->
+    <%= form.hidden_field :status, value: 'active' %>
   </div>
 
   <!-- Form Actions -->
   <div class="flex gap-4">
-    <%= form.submit class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 cursor-pointer" %>
+    <%= form.submit "Create Team", class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 cursor-pointer opacity-50 cursor-not-allowed", id: "submit-btn", disabled: true %>
     <%= link_to "Cancel", tournament_teams_path(@tournament), class: "bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-6 rounded-lg transition duration-200" %>
   </div>
 <% end %>
+
+<script>
+  console.log('Team form script loaded');
+  
+  let leftPlayer = null;
+  let rightPlayer = null;
+
+  function selectPlayer(position, id, name, email) {
+    if (position === 'left') {
+      leftPlayer = { id, name, email };
+      document.getElementById('left-player-id').value = id;
+      document.getElementById('left-player-name').textContent = name;
+      document.getElementById('left-player-email').textContent = email || '';
+      document.getElementById('left-player-display').classList.remove('hidden');
+      document.getElementById('left-player-select').classList.add('hidden');
+      document.getElementById('left-status').textContent = 'Selected';
+      document.getElementById('left-status').className = 'text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full';
+    } else {
+      rightPlayer = { id, name, email };
+      document.getElementById('right-player-id').value = id;
+      document.getElementById('right-player-name').textContent = name;
+      document.getElementById('right-player-email').textContent = email || '';
+      document.getElementById('right-player-display').classList.remove('hidden');
+      document.getElementById('right-player-select').classList.add('hidden');
+      document.getElementById('right-status').textContent = 'Selected';
+      document.getElementById('right-status').className = 'text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full';
+    }
+    
+    updateTeamName();
+    updateSubmitButton();
+  }
+
+  function clearPlayer(position) {
+    if (position === 'left') {
+      leftPlayer = null;
+      document.getElementById('left-player-id').value = '';
+      document.getElementById('left-player-display').classList.add('hidden');
+      document.getElementById('left-player-select').classList.remove('hidden');
+      document.getElementById('left-status').textContent = 'Required';
+      document.getElementById('left-status').className = 'text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full';
+    } else {
+      rightPlayer = null;
+      document.getElementById('right-player-id').value = '';
+      document.getElementById('right-player-display').classList.add('hidden');
+      document.getElementById('right-player-select').classList.remove('hidden');
+      document.getElementById('right-status').textContent = 'Required';
+      document.getElementById('right-status').className = 'text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full';
+    }
+    
+    updateTeamName();
+    updateSubmitButton();
+  }
+
+  function showCreatePlayer(position) {
+    document.getElementById(position + '-create-form').classList.remove('hidden');
+  }
+
+  function hideCreatePlayer(position) {
+    document.getElementById(position + '-create-form').classList.add('hidden');
+    // Clear form
+    document.getElementById(position + '-new-name').value = '';
+    document.getElementById(position + '-new-email').value = '';
+    document.getElementById(position + '-new-phone').value = '';
+  }
+
+  async function createAndSelectPlayer(position) {
+    const name = document.getElementById(position + '-new-name').value.trim();
+    const email = document.getElementById(position + '-new-email').value.trim();
+    const phone = document.getElementById(position + '-new-phone').value.trim();
+
+    if (!name) {
+      alert('Player name is required');
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('player[name]', name);
+      formData.append('player[email]', email);
+      formData.append('player[phone]', phone);
+      
+      const csrfToken = document.querySelector('[name="csrf-token"]').content;
+      
+      const response = await fetch('/players.json', {
+        method: 'POST',
+        headers: {
+          'X-CSRF-Token': csrfToken,
+          'Accept': 'application/json'
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        selectPlayer(position, data.id, data.name, data.email || '');
+        hideCreatePlayer(position);
+      } else {
+        const errorData = await response.json();
+        console.error('Error response:', errorData);
+        alert('Failed to create player: ' + (errorData.name ? errorData.name.join(', ') : 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Error creating player:', error);
+      alert('An error occurred while creating the player');
+    }
+  }
+
+  function updateTeamName() {
+    const preview = document.getElementById('team-name-preview');
+    const nameField = document.getElementById('team-name-field');
+    
+    if (leftPlayer && rightPlayer) {
+      const teamName = `${leftPlayer.name} & ${rightPlayer.name}`;
+      preview.textContent = teamName;
+      nameField.value = teamName;
+    } else {
+      preview.textContent = 'Select both players to see team name';
+      nameField.value = '';
+    }
+  }
+
+  function updateSubmitButton() {
+    const submitBtn = document.getElementById('submit-btn');
+    console.log('Updating submit button. Left player:', leftPlayer, 'Right player:', rightPlayer);
+    
+    if (leftPlayer && rightPlayer) {
+      console.log('Both players selected, enabling button');
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      submitBtn.classList.add('cursor-pointer');
+    } else {
+      console.log('Missing player(s), keeping button disabled');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      submitBtn.classList.remove('cursor-pointer');
+    }
+  }
+
+  function filterPlayers(position) {
+    const searchInput = document.getElementById(position + '-search');
+    const filter = searchInput.value.toLowerCase();
+    const playerItems = document.querySelectorAll('.player-item-' + position);
+    
+    playerItems.forEach(item => {
+      const searchText = item.getAttribute('data-search');
+      if (searchText.includes(filter)) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+</script>
+

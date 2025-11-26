@@ -20,6 +20,12 @@ class TeamsController < ApplicationController
     @team = @tournament.teams.new(team_params)
 
     if @team.save
+      # Add players with positions if provided
+      if params[:left_player_id].present? && params[:right_player_id].present?
+        @team.team_players.create!(player_id: params[:left_player_id], position: 'left')
+        @team.team_players.create!(player_id: params[:right_player_id], position: 'right')
+      end
+      
       redirect_to [@tournament, @team], notice: "Team was successfully created."
     else
       @players = Player.order(:name)
