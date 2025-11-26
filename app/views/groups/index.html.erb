@@ -1,7 +1,17 @@
 <div class="container mx-auto px-4 py-8">
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-2xl font-bold text-gray-800">Groups for <%= @category.name %></h1>
-    <%= button_to "Generate Groups", generate_category_groups_path(@category), method: :post, class: "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" %>
+    <div class="flex gap-3">
+      <% if @groups.any? %>
+        <%= button_to "Delete All Groups", destroy_all_category_groups_path(@category), 
+            method: :delete, 
+            class: "bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded",
+            data: { turbo_confirm: "Are you sure? This will delete all groups, matches, and standings. This action cannot be undone." } %>
+      <% end %>
+      <%= button_to "Generate Groups", generate_category_groups_path(@category), 
+          method: :post, 
+          class: "bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" %>
+    </div>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

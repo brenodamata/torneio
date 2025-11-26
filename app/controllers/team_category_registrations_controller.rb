@@ -1,6 +1,7 @@
 class TeamCategoryRegistrationsController < ApplicationController
-  before_action :set_category, only: [:create, :destroy]
-  before_action :set_team, only: [:create, :destroy]
+  before_action :set_category, only: [:create]
+  before_action :set_team, only: [:create]
+  before_action :set_registration, only: [:destroy]
 
   def create
     # Check if category is open for registration
@@ -48,29 +49,22 @@ class TeamCategoryRegistrationsController < ApplicationController
   end
 
   def destroy
-    registration = TeamCategoryRegistration.find_by(
-      team: @team,
-      category: @category
-    )
-
-    if registration.nil?
-      redirect_to category_path(@category), 
-                  alert: "Team is not registered in this category."
-      return
-    end
-
     # Check if category allows unregistration
-    if @category.groups_in_progress? || @category.knockout_in_progress? || @category.completed?
-      redirect_to category_path(@category), 
+    if @registration.category.groups_in_progress? || @registration.category.knockout_in_progress? || @registration.category.completed?
+      redirect_to category_path(@registration.category), 
                   alert: "Cannot unregister team after tournament has started."
       return
     end
 
-    if registration.destroy
-      redirect_to category_path(@category), 
-                  notice: "#{@team.name} successfully unregistered from #{@category.name}."
+    team_name = @registration.team.name
+    category_name = @registration.category.name
+    category = @registration.category
+
+    if @registration.destroy
+      redirect_to category_path(category), 
+                  notice: "#{team_name} successfully unregistered from #{category_name}."
     else
-      redirect_to category_path(@category), 
+      redirect_to category_path(category), 
                   alert: "Failed to unregister team."
     end
   end
@@ -83,5 +77,11 @@ class TeamCategoryRegistrationsController < ApplicationController
 
   def set_team
     @team = Team.find(params[:team_id])
+  end
+
+  def set_registration
+    @registration = TeamCategoryRegistration.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to root_path, alert: "Registration not found."
   end
 end

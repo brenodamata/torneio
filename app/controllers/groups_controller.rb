@@ -1,5 +1,5 @@
 class GroupsController < ApplicationController
-  before_action :set_category, only: [:index, :generate]
+  before_action :set_category, only: [:index, :generate, :destroy_all]
   before_action :set_group, only: [:show]
 
   def index
@@ -18,6 +18,15 @@ class GroupsController < ApplicationController
       redirect_to category_groups_path(@category), notice: "Groups generated successfully."
     else
       redirect_to category_groups_path(@category), alert: "Failed to generate groups: #{result[:message]}"
+    end
+  end
+
+  def destroy_all
+    if @category.groups.any?
+      @category.groups.destroy_all
+      redirect_to category_groups_path(@category), notice: "All groups deleted successfully."
+    else
+      redirect_to category_groups_path(@category), alert: "No groups to delete."
     end
   end
 

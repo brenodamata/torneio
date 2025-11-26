@@ -215,7 +215,13 @@
     <!-- Groups Section -->
     <% if @groups.any? %>
       <div class="mb-6">
-        <h2 class="text-xl font-semibold text-gray-900 mb-4">Groups</h2>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-semibold text-gray-900">Groups</h2>
+          <%= button_to "Delete All Groups", destroy_all_category_groups_path(@category), 
+              method: :delete, 
+              class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200",
+              data: { turbo_confirm: "Are you sure? This will delete all groups, matches, and standings. This action cannot be undone." } %>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <% @groups.each do |group| %>
             <%= link_to group_path(group), class: "block bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200" do %>

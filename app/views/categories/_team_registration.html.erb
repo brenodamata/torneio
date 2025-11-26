@@ -48,7 +48,7 @@
                   category_team_category_registrations_path(category, team_id: team.id), 
                   method: :post,
                   class: "ml-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-1.5 px-4 rounded transition duration-200",
-                  form: { data: { turbo_confirm: "Register #{team.name} to #{category.name}?" } } %>
+                  form: { data: { turbo: false, turbo_confirm: "Register #{team.name} to #{category.name}?" } } %>
             </div>
           <% end %>
         </div>
@@ -99,7 +99,7 @@
                       team_category_registration_path(registration), 
                       method: :delete,
                       class: "text-red-600 hover:text-red-700 text-sm font-medium",
-                      form: { data: { turbo_confirm: "Remove #{team.name} from #{category.name}?" } } %>
+                      form: { data: { turbo: false, turbo_confirm: "Remove #{team.name} from #{category.name}?" } } %>
                 <% end %>
               <% end %>
             </div>
