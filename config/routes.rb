@@ -4,6 +4,9 @@ Rails.application.routes.draw do
   # Root path
   root "tournaments#index"
 
+  # Top-level resources
+  resources :players
+
   # Tournaments and nested resources
   resources :tournaments do
     resources :categories, shallow: true do
@@ -19,7 +22,6 @@ Rails.application.routes.draw do
     resources :teams do
       resources :team_players, only: [:create, :destroy]
     end
-    resources :players
     resources :courts
   end
   

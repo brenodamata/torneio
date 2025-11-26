@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_11_15_033733) do
+ActiveRecord::Schema[8.1].define(version: 2025_11_25_201111) do
   create_table "audit_logs", force: :cascade do |t|
     t.string "action", null: false
     t.json "changes", default: {}
@@ -200,10 +200,8 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_15_033733) do
     t.string "name", null: false
     t.text "notes"
     t.string "phone"
-    t.integer "tournament_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["tournament_id", "name"], name: "index_players_on_tournament_id_and_name"
-    t.index ["tournament_id"], name: "index_players_on_tournament_id"
+    t.index ["name"], name: "index_players_on_name", unique: true
   end
 
   create_table "repechage_matches", force: :cascade do |t|
@@ -311,7 +309,6 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_15_033733) do
   add_foreign_key "group_teams", "teams"
   add_foreign_key "groups", "categories"
   add_foreign_key "match_schedules", "courts"
-  add_foreign_key "players", "tournaments"
   add_foreign_key "repechage_matches", "bracket_matches", column: "advances_to_match_id"
   add_foreign_key "repechage_matches", "categories"
   add_foreign_key "repechage_matches", "teams", column: "team_1_id"

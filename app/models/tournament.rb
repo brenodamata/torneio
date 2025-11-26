@@ -3,7 +3,6 @@ class Tournament < ApplicationRecord
   has_many :categories, dependent: :destroy
   has_many :courts, dependent: :destroy
   has_many :teams, dependent: :destroy
-  has_many :players, dependent: :destroy
   has_many :audit_logs, dependent: :destroy
 
   # Validations
@@ -13,6 +12,11 @@ class Tournament < ApplicationRecord
   validates :num_courts, presence: true, numericality: { greater_than: 0 }
   validates :status, presence: true, inclusion: { in: %w[draft active completed cancelled] }
   validate :end_date_after_start_date
+
+  # Get all players participating in this tournament through teams
+  def players
+    Player.joins(:teams).where(teams: { tournament_id: id }).distinct
+  end
 
   private
 

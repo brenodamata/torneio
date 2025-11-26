@@ -1,4 +1,4 @@
-<%= form_with(model: [@tournament, @player], class: "space-y-6") do |form| %>
+<%= form_with(model: @player, class: "space-y-6") do |form| %>
   <!-- Error Messages -->
   <% if @player.errors.any? %>
     <div class="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -79,7 +79,7 @@
         </div>
         <div class="ml-3">
           <p class="text-sm text-blue-700">
-            <strong>Note:</strong> After creating the player, you can assign them to teams from the Teams section.
+            <strong>Note:</strong> Players can be assigned to teams in any tournament. After creating the player, you can add them to teams from the Teams section.
           </p>
         </div>
       </div>
@@ -89,6 +89,6 @@
   <!-- Form Actions -->
   <div class="flex gap-4">
     <%= form.submit class: "bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 cursor-pointer" %>
-    <%= link_to "Cancel", tournament_players_path(@tournament), class: "bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-6 rounded-lg transition duration-200" %>
+    <%= link_to "Cancel", players_path, class: "bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-6 rounded-lg transition duration-200" %>
   </div>
 <% end %>

@@ -6,8 +6,8 @@
 #
 one:
   name: "Player 1"
-  tournament: one
+  email: "player1@example.com"
 
 two:
   name: "Player 2"
-  tournament: one
+  email: "player2@example.com"

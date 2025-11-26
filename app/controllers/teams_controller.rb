@@ -13,7 +13,7 @@ class TeamsController < ApplicationController
 
   def new
     @team = @tournament.teams.new
-    @players = @tournament.players.order(:name)
+    @players = Player.order(:name)
   end
 
   def create
@@ -22,20 +22,20 @@ class TeamsController < ApplicationController
     if @team.save
       redirect_to [@tournament, @team], notice: "Team was successfully created."
     else
-      @players = @tournament.players.order(:name)
+      @players = Player.order(:name)
       render :new, status: :unprocessable_entity
     end
   end
 
   def edit
-    @players = @tournament.players.order(:name)
+    @players = Player.order(:name)
   end
 
   def update
     if @team.update(team_params)
       redirect_to [@tournament, @team], notice: "Team was successfully updated."
     else
-      @players = @tournament.players.order(:name)
+      @players = Player.order(:name)
       render :edit, status: :unprocessable_entity
     end
   end

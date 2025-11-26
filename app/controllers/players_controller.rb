@@ -1,24 +1,23 @@
 class PlayersController < ApplicationController
-  before_action :set_tournament
   before_action :set_player, only: [:show, :edit, :update, :destroy]
 
   def index
-    @players = @tournament.players.order(:name)
+    @players = Player.order(:name)
   end
 
   def show
-    @teams = @player.teams
+    @teams = @player.teams.includes(:tournament)
   end
 
   def new
-    @player = @tournament.players.new
+    @player = Player.new
   end
 
   def create
-    @player = @tournament.players.new(player_params)
+    @player = Player.new(player_params)
 
     if @player.save
-      redirect_to [@tournament, @player], notice: "Player was successfully created."
+      redirect_to @player, notice: "Player was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -29,7 +28,7 @@ class PlayersController < ApplicationController
 
   def update
     if @player.update(player_params)
-      redirect_to [@tournament, @player], notice: "Player was successfully updated."
+      redirect_to @player, notice: "Player was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -37,17 +36,13 @@ class PlayersController < ApplicationController
 
   def destroy
     @player.destroy
-    redirect_to tournament_players_url(@tournament), notice: "Player was successfully deleted."
+    redirect_to players_url, notice: "Player was successfully deleted."
   end
 
   private
 
-  def set_tournament
-    @tournament = Tournament.find(params[:tournament_id])
-  end
-
   def set_player
-    @player = @tournament.players.find(params[:id])
+    @player = Player.find(params[:id])
   end
 
   def player_params
